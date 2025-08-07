@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pre-TGE - Tier List</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: #1a1a1a;
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .logo {
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: black;
+            font-weight: bold;
+        }
+
+        .upload-section {
+            background: #2a2a2a;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #333;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            background: #4a4a4a;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: background 0.2s ease;
+            font-size: 14px;
+        }
+
+        .file-input-wrapper:hover {
+            background: #5a5a5a;
+        }
+
+        #fileInput {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .tier-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            margin-bottom: 20px;
+        }
+
+        .tier-row {
+            display: flex;
+            height: 80px;
+            border-radius: 0;
+        }
+
+        .tier-label {
+            width: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 24px;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+        }
+
+        .tier-s { background: #ff4757; }
+        .tier-a { background: #ff7675; }
+        .tier-b { background: #fdcb6e; }
+        .tier-c { background: #6c5ce7; }
+        .tier-d { background: #74b9ff; }
+
+        .tier-content {
+            flex: 1;
+            background: #2a2a2a;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            align-content: flex-start;
+            gap: 4px;
+            padding: 4px;
+            border: 2px dashed transparent;
+            transition: all 0.2s ease;
+            overflow: hidden;
+        }
+
+        .tier-content.drag-over {
+            border-color: #74b9ff;
+            background: #333;
+        }
+
+        .image-bank {
+            background: #2a2a2a;
+            border-radius: 8px;
+            padding: 15px;
+            border: 1px solid #333;
+        }
+
+        .image-bank h3 {
+            margin-bottom: 10px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .bank-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            min-height: 80px;
+            border: 2px dashed #444;
+            border-radius: 6px;
+            padding: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .bank-content.drag-over {
+            border-color: #74b9ff;
+            background: #333;
+        }
+
+        .draggable-image {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: grab;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            flex-shrink: 0;
+        }
+
+        .draggable-image:hover {
+            border-color: #74b9ff;
+            transform: scale(1.05);
+        }
+
+        .draggable-image:active {
+            cursor: grabbing;
+        }
+
+        .draggable-image.dragging {
+            opacity: 0.6;
+            transform: scale(0.9);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .clear-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s ease;
+        }
+
+        .clear-btn:hover {
+            background: #ff3742;
+        }
+
+        .info-icon {
+            width: 16px;
+            height: 16px;
+            background: #666;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: white;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .tier-row {
+                height: 70px;
+            }
+            
+            .tier-label {
+                width: 60px;
+                font-size: 20px;
+            }
+            
+            .draggable-image {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">⚫</div>
+            <span>Pre-TGE Tier List</span>
+            <div class="info-icon">👀</div>
+        </div>
+        
+        <div class="upload-section">
+            <div class="controls">
+                <label for="fileInput" class="file-input-wrapper">
+                    Upload Images
+                </label>
+                <input type="file" id="fileInput" multiple accept="image/*">
+                <button class="clear-btn" onclick="clearAllImages()">Clear All</button>
+            </div>
+        </div>
+
+        <div class="tier-container">
+            <div class="tier-row">
+                <div class="tier-label tier-s">S</div>
+                <div class="tier-content" data-tier="S"></div>
+            </div>
+            <div class="tier-row">
+                <div class="tier-label tier-a">A</div>
+                <div class="tier-content" data-tier="A"></div>
+            </div>
+            <div class="tier-row">
+                <div class="tier-label tier-b">B</div>
+                <div class="tier-content" data-tier="B"></div>
+            </div>
+            <div class="tier-row">
+                <div class="tier-label tier-c">C</div>
+                <div class="tier-content" data-tier="C"></div>
+            </div>
+            <div class="tier-row">
+                <div class="tier-label tier-d">D</div>
+                <div class="tier-content" data-tier="D"></div>
+            </div>
+        </div>
+
+        <div class="image-bank">
+            <h3>Image Bank</h3>
+            <div class="bank-content" data-tier="bank">
+                <!-- Pre-loaded sample images -->
+                <img src="https://pbs.twimg.com/profile_images/1945828443830067203/T7YQv7RJ_400x400.jpg" class="draggable-image" draggable="true" >
+                <img src="https://pbs.twimg.com/profile_images/1810489288947019776/cEt5sHX__400x400.jpg" class="draggable-image" draggable="true" >
+                <img src="https://pbs.twimg.com/profile_images/1943000542055190529/9evjxqKO_400x400.jpg" class="draggable-image" draggable="true">
+                <img src="https://pbs.twimg.com/profile_images/1944713530986422272/d5zsYkFo_400x400.jpg" class="draggable-image" draggable="true" >
+                <img src="https://pbs.twimg.com/profile_images/1774932612160557056/QOyzwbO2_400x400.jpg" class="draggable-image" draggable="true">
+                <img src="https://pbs.twimg.com/profile_images/1923389396671168512/04XToCah_400x400.jpg" class="draggable-image" draggable="true" >
+                <img src="https://pbs.twimg.com/profile_images/1917644023327498240/4Nt6GIFd_400x400.jpg" class="draggable-image" draggable="true" >
+                <img src="https://pbs.twimg.com/profile_images/1793726657783812096/sDRnXVCd_400x400.jpg" class="draggable-image" draggable="true" >
+                <img src="https://pbs.twimg.com/profile_images/1950603557649985536/RF32n9u5_400x400.jpg" class="draggable-image" draggable="true" >
+                <img src="https://pbs.twimg.com/profile_images/1876981396134416384/lYzcJz9J_400x400.jpg" class="draggable-image" draggable="true" >
+                <img src="https://pbs.twimg.com/profile_images/1830925816802451456/OUDzqTkE_400x400.png" class="draggable-image" draggable="true" >
+                <img src="https://pbs.twimg.com/profile_images/1874405820466618368/fIXPJg_I_400x400.jpg" class="draggable-image" draggable="true" >
+
+                <img src="https://pbs.twimg.com/profile_images/1904848026742484992/nO3RP237_400x400.jpg" class="draggable-image" draggable="true" >
+                <img src="https://pbs.twimg.com/profile_images/1916863452536020992/7Hpmlw2w_400x400.png" class="draggable-image" draggable="true" >
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let draggedElement = null;
+
+        // Initialize drag and drop for pre-loaded images
+        function initializeDragAndDrop() {
+            document.querySelectorAll('.draggable-image').forEach(img => {
+                img.addEventListener('dragstart', handleDragStart);
+                img.addEventListener('dragend', handleDragEnd);
+            });
+        }
+
+        // Call initialization on page load
+        document.addEventListener('DOMContentLoaded', initializeDragAndDrop);
+
+        // File upload handler
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const files = Array.from(e.target.files);
+            const bankContent = document.querySelector('.bank-content');
+            
+            files.forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        img.className = 'draggable-image';
+                        img.draggable = true;
+                        img.addEventListener('dragstart', handleDragStart);
+                        img.addEventListener('dragend', handleDragEnd);
+                        bankContent.appendChild(img);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            e.target.value = '';
+        });
+
+        // Drag and drop handlers
+        function handleDragStart(e) {
+            draggedElement = this;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragEnd(e) {
+            this.classList.remove('dragging');
+            draggedElement = null;
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            this.classList.add('drag-over');
+        }
+
+        function handleDragLeave(e) {
+            // Only remove drag-over if we're actually leaving the drop zone
+            if (!this.contains(e.relatedTarget)) {
+                this.classList.remove('drag-over');
+            }
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            this.classList.remove('drag-over');
+            
+            if (draggedElement && draggedElement !== this) {
+                this.appendChild(draggedElement);
+            }
+        }
+
+        // Add event listeners to all tier contents and bank
+        document.querySelectorAll('.tier-content, .bank-content').forEach(container => {
+            container.addEventListener('dragover', handleDragOver);
+            container.addEventListener('dragleave', handleDragLeave);
+            container.addEventListener('drop', handleDrop);
+        });
+
+        // Clear all images function
+        function clearAllImages() {
+            if (confirm('Are you sure you want to clear all images?')) {
+                document.querySelectorAll('.draggable-image').forEach(img => {
+                    img.remove();
+                });
+            }
+        }
+
+        // Prevent default drag behavior
+        document.addEventListener('dragstart', function(e) {
+            if (e.target.tagName === 'IMG' && !e.target.classList.contains('draggable-image')) {
+                e.preventDefault();
+            }
+        });
+
+        // Add touch support for mobile
+        let touchStartX, touchStartY;
+        let touchElement = null;
+
+        document.addEventListener('touchstart', function(e) {
+            if (e.target.classList.contains('draggable-image')) {
+                touchElement = e.target;
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+                e.target.style.zIndex = '1000';
+                e.target.style.position = 'relative';
+            }
+        });
+
+        document.addEventListener('touchmove', function(e) {
+            if (touchElement) {
+                e.preventDefault();
+                const touch = e.touches[0];
+                const deltaX = touch.clientX - touchStartX;
+                const deltaY = touch.clientY - touchStartY;
+                touchElement.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(1.1)`;
+                touchElement.style.opacity = '0.8';
+            }
+        });
+
+        document.addEventListener('touchend', function(e) {
+            if (touchElement) {
+                const touch = e.changedTouches[0];
+                const elementBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+                const dropZone = elementBelow?.closest('.tier-content, .bank-content');
+                
+                if (dropZone && dropZone !== touchElement.parentElement) {
+                    dropZone.appendChild(touchElement);
+                }
+                
+                // Reset styles
+                touchElement.style.transform = '';
+                touchElement.style.opacity = '';
+                touchElement.style.zIndex = '';
+                touchElement.style.position = '';
+                touchElement = null;
+            }
+        });
+    </script>
+</body>
+</html>
